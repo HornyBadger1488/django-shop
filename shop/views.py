@@ -1,97 +1,78 @@
 
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
+from django.urls import reverse_lazy
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView
+from django.contrib.auth.mixins import LoginRequiredMixin
 
 from .models import Product
-from shop.forms import ProductForm
+from .forms import ProductForm
 
 
-def home(request):
-    query = request.GET.get('q', '')
-    category = request.GET.get('category', '')
+class ProductListView(ListView):
+    model = Product
+    template_name = 'shop/home.html'
+    context_object_name = 'products'
+    paginate_by = 6
 
-    products = Product.objects.filter(status='published')
+    def get_queryset(self):
+        queryset = Product.objects.filter(status='published')
 
-    if query:
-        products = (
-            products.filter(name__icontains=query)
-            | products.filter(description__icontains=query)
-        )
+        query = self.request.GET.get('q', '')
+        category = self.request.GET.get('category', '')
 
-    if category:
-        products = products.filter(category=category)
+        if query:
+            queryset = queryset.filter(
+                name__icontains=query
+            ) | queryset.filter(
+                description__icontains=query
+            )
 
-    paginator = Paginator(products, 6)
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
+        if category:
+            queryset = queryset.filter(category=category)
 
-    return render(request, 'shop/home.html', {
-        'products': page_obj,
-        'page_obj': page_obj,
-        'query': query,
-        'selected_category': category,
-        'categories': Product.CATEGORY_CHOICES,
-    })
+        return queryset
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
 
-@login_required(login_url='login')
-def add_product(request):
-    if request.method == 'POST':
-        form = ProductForm(request.POST, request.FILES)
+        context['query'] = self.request.GET.get('q', '')
+        context['selected_category'] = self.request.GET.get('category', '')
+        context['categories'] = Product.CATEGORY_CHOICES
 
-        if form.is_valid():
-            product = form.save(commit=False)
-            product.owner = request.user
-            product.save()
-            return redirect('home')
-    else:
-        form = ProductForm()
-
-    return render(request, 'shop/add_product.html', {
-        'form': form
-    })
+        return context
 
 
-@login_required(login_url='login')
-def edit_product(request, product_id):
-    product = get_object_or_404(
-        Product,
-        id=product_id,
-        owner=request.user
-    )
+class ProductCreateView(LoginRequiredMixin, CreateView):
+    model = Product
+    form_class = ProductForm
+    template_name = 'shop/add_product.html'
+    success_url = reverse_lazy('home')
+    login_url = 'login'
 
-    if request.method == 'POST':
-        form = ProductForm(
-            request.POST,
-            request.FILES,
-            instance=product
-        )
-
-        if form.is_valid():
-            form.save()
-            return redirect('home')
-    else:
-        form = ProductForm(instance=product)
-
-    return render(request, 'shop/edit_product.html', {
-        'form': form,
-        'product': product
-    })
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
 
 
-@login_required(login_url='login')
-def delete_product(request, product_id):
-    product = get_object_or_404(
-        Product,
-        id=product_id,
-        owner=request.user
-    )
+class ProductUpdateView(LoginRequiredMixin, UpdateView):
+    model = Product
+    form_class = ProductForm
+    template_name = 'shop/edit_product.html'
+    context_object_name = 'product'
+    pk_url_kwarg = 'product_id'
+    success_url = reverse_lazy('home')
+    login_url = 'login'
 
-    if request.method == 'POST':
-        product.delete()
-        return redirect('home')
+    def get_queryset(self):
+        return Product.objects.filter(owner=self.request.user)
 
-    return render(request, 'shop/delete_product.html', {
-        'product': product
-    })
+
+class ProductDeleteView(LoginRequiredMixin, DeleteView):
+    model = Product
+    template_name = 'shop/delete_product.html'
+    context_object_name = 'product'
+    pk_url_kwarg = 'product_id'
+    success_url = reverse_lazy('home')
+    login_url = 'login'
+
+    def get_queryset(self):
+        return Product.objects.filter(owner=self.request.user)
