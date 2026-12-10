@@ -1,6 +1,7 @@
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 
 from .models import Product
 from shop.forms import ProductForm
@@ -21,8 +22,13 @@ def home(request):
     if category:
         products = products.filter(category=category)
 
+    paginator = Paginator(products, 6)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
     return render(request, 'shop/home.html', {
-        'products': products,
+        'products': page_obj,
+        'page_obj': page_obj,
         'query': query,
         'selected_category': category,
         'categories': Product.CATEGORY_CHOICES,

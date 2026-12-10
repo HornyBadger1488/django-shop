@@ -63,6 +63,34 @@
         <p>Товаров не найдено.</p>
     {% endfor %}
 
+    {% if page_obj.has_other_pages %}
+        <div>
+            {% if page_obj.has_previous %}
+                <a href="?q={{ query|urlencode }}&category={{ selected_category|urlencode }}&page=1">
+                    Первая
+                </a>
+
+                <a href="?q={{ query|urlencode }}&category={{ selected_category|urlencode }}&page={{ page_obj.previous_page_number }}">
+                    Назад
+                </a>
+            {% endif %}
+
+            <span>
+                Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?q={{ query|urlencode }}&category={{ selected_category|urlencode }}&page={{ page_obj.next_page_number }}">
+                    Далее
+                </a>
+
+                <a href="?q={{ query|urlencode }}&category={{ selected_category|urlencode }}&page={{ page_obj.paginator.num_pages }}">
+                    Последняя
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+
     {% if user.is_authenticated %}
         <p><a href="{% url 'add_product' %}">Добавить товар</a></p>
         <p><a href="{% url 'profile' %}">Мой профиль</a></p>
