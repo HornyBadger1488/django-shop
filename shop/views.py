@@ -8,19 +8,24 @@ from shop.forms import ProductForm
 
 def home(request):
     query = request.GET.get('q', '')
+    category = request.GET.get('category', '')
 
     products = Product.objects.filter(status='published')
 
     if query:
-        products = products.filter(
-            name__icontains=query
-        ) | products.filter(
-            description__icontains=query
+        products = (
+            products.filter(name__icontains=query)
+            | products.filter(description__icontains=query)
         )
+
+    if category:
+        products = products.filter(category=category)
 
     return render(request, 'shop/home.html', {
         'products': products,
         'query': query,
+        'selected_category': category,
+        'categories': Product.CATEGORY_CHOICES,
     })
 
 

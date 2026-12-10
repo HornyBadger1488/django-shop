@@ -15,16 +15,28 @@
             placeholder="Поиск товаров..."
             value="{{ query }}"
         >
+
+        <select name="category">
+            <option value="">Все категории</option>
+
+            {% for value, label in categories %}
+                <option
+                    value="{{ value }}"
+                    {% if selected_category == value %}selected{% endif %}
+                >
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+
         <button type="submit">Найти</button>
     </form>
-
-    {% if query %}
-        <p>Результаты поиска по запросу: {{ query }}</p>
-    {% endif %}
 
     {% for product in products %}
         <div>
             <h2>{{ product.name }}</h2>
+
+            <p>Категория: {{ product.get_category_display }}</p>
 
             {% if product.image %}
                 <img

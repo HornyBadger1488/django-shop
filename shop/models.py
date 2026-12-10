@@ -1,3 +1,4 @@
+
 from django.db import models
 from django.contrib.auth.models import User
 
@@ -8,6 +9,13 @@ class Product(models.Model):
         ('pending', 'На проверке'),
         ('published', 'Опубликован'),
         ('rejected', 'Отклонён'),
+    ]
+
+    CATEGORY_CHOICES = [
+        ('components', 'Комплектующие для ПК'),
+        ('laptops', 'Ноутбуки'),
+        ('peripherals', 'Периферия'),
+        ('other', 'Прочее'),
     ]
 
     name = models.CharField(max_length=200)
@@ -32,6 +40,12 @@ class Product(models.Model):
         max_length=20,
         choices=STATUS_CHOICES,
         default='pending'
+    )
+
+    category = models.CharField(
+        max_length=50,
+        choices=CATEGORY_CHOICES,
+        default='other'
     )
 
     def __str__(self):
