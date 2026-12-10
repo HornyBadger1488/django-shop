@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ product.name }}</title>
+</head>
+<body>
+
+    <h1>{{ product.name }}</h1>
+
+    {% if product.image %}
+        <img src="{{ product.image.url }}" width="300">
+    {% endif %}
+
+    <p>{{ product.description }}</p>
+    <p>Цена: {{ product.price }} ₽</p>
+    <p>Категория: {{ product.get_category_display }}</p>
+
+    {% if product.owner %}
+        <p>Продавец: {{ product.owner.username }}</p>
+    {% endif %}
+
+    <hr>
+
+    <h2>Производитель</h2>
+
+    {% if product.manufacturer %}
+        <p>Название: {{ product.manufacturer.name }}</p>
+        <p>Страна: {{ product.manufacturer.country }}</p>
+
+        {% if product.manufacturer.website %}
+            <p>
+                Сайт:
+                <a href="{{ product.manufacturer.website }}">
+                    {{ product.manufacturer.website }}
+                </a>
+            </p>
+        {% endif %}
+
+        {% if product.manufacturer.description %}
+            <p>Описание: {{ product.manufacturer.description }}</p>
+        {% endif %}
+    {% else %}
+        <p>Производитель не указан.</p>
+    {% endif %}
+
+    <hr>
+
+    <h3>Просмотрели товар:</h3>
+
+    <ul>
+        {% for user in product.viewed_by_users.all %}
+            <li>{{ user.username }}</li>
+        {% empty %}
+            <li>Пока никто не просматривал товар.</li>
+        {% endfor %}
+    </ul>
+
+    <a href="{% url 'home' %}">Вернуться на главную</a>
+
+</body>
+</html>

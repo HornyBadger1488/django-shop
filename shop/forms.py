@@ -13,6 +13,8 @@ class ProductForm(forms.ModelForm):
             'price',
             'image',
             'category',
+            'manufacturer',
+            'tags',
         ]
 
     def clean_name(self):

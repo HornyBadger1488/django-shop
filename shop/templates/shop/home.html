@@ -29,12 +29,33 @@
             {% endfor %}
         </select>
 
+        <select name="tag">
+            <option value="">Все теги</option>
+
+            {% for tag in tags %}
+                <option
+                    value="{{ tag.id }}"
+                    {% if selected_tag == tag.id|stringformat:"s" %}selected{% endif %}
+                >
+                    {{ tag.name }}
+                </option>
+            {% endfor %}
+        </select>
+
         <button type="submit">Найти</button>
+
+        <a href="{% url 'home' %}">Сбросить фильтры</a>
     </form>
+
+    <hr>
 
     {% for product in products %}
         <div>
-            <h2>{{ product.name }}</h2>
+            <h2>
+                <a href="{% url 'product_detail' product.pk %}">
+                    {{ product.name }}
+                </a>
+            </h2>
 
             <p>Категория: {{ product.get_category_display }}</p>
 
@@ -49,6 +70,22 @@
             <p>{{ product.description }}</p>
             <p>Цена: {{ product.price }} ₽</p>
 
+            {% if product.manufacturer %}
+                <p>
+                    Производитель: {{ product.manufacturer.name }}
+                    ({{ product.manufacturer.country }})
+                </p>
+            {% endif %}
+
+            <p>
+                Теги:
+                {% for tag in product.tags.all %}
+                    {{ tag.name }}{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    Не указаны
+                {% endfor %}
+            </p>
+
             {% if user.is_authenticated and product.owner == user %}
                 <a href="{% url 'edit_product' product.id %}">
                     Редактировать
@@ -59,6 +96,8 @@
                 </a>
             {% endif %}
         </div>
+
+        <hr>
     {% empty %}
         <p>Товаров не найдено.</p>
     {% endfor %}
@@ -66,11 +105,11 @@
     {% if page_obj.has_other_pages %}
         <div>
             {% if page_obj.has_previous %}
-                <a href="?q={{ query|urlencode }}&category={{ selected_category|urlencode }}&page=1">
+                <a href="?q={{ query|urlencode }}&category={{ selected_category|urlencode }}&tag={{ selected_tag|urlencode }}&page=1">
                     Первая
                 </a>
 
-                <a href="?q={{ query|urlencode }}&category={{ selected_category|urlencode }}&page={{ page_obj.previous_page_number }}">
+                <a href="?q={{ query|urlencode }}&category={{ selected_category|urlencode }}&tag={{ selected_tag|urlencode }}&page={{ page_obj.previous_page_number }}">
                     Назад
                 </a>
             {% endif %}
@@ -80,16 +119,18 @@
             </span>
 
             {% if page_obj.has_next %}
-                <a href="?q={{ query|urlencode }}&category={{ selected_category|urlencode }}&page={{ page_obj.next_page_number }}">
+                <a href="?q={{ query|urlencode }}&category={{ selected_category|urlencode }}&tag={{ selected_tag|urlencode }}&page={{ page_obj.next_page_number }}">
                     Далее
                 </a>
 
-                <a href="?q={{ query|urlencode }}&category={{ selected_category|urlencode }}&page={{ page_obj.paginator.num_pages }}">
+                <a href="?q={{ query|urlencode }}&category={{ selected_category|urlencode }}&tag={{ selected_tag|urlencode }}&page={{ page_obj.paginator.num_pages }}">
                     Последняя
                 </a>
             {% endif %}
         </div>
     {% endif %}
+
+    <hr>
 
     {% if user.is_authenticated %}
         <p><a href="{% url 'add_product' %}">Добавить товар</a></p>
@@ -98,5 +139,6 @@
         <p><a href="{% url 'login' %}">Войти</a></p>
         <p><a href="{% url 'register' %}">Регистрация</a></p>
     {% endif %}
+
 </body>
 </html>

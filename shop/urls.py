@@ -22,4 +22,10 @@ urlpatterns = [
         views.ProductDeleteView.as_view(),
         name='delete_product'
     ),
+
+    path(
+        'product/<int:pk>/',
+        views.ProductDetailView.as_view(),
+        name='product_detail'
+    ),
 ]
