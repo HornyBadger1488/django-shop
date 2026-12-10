@@ -10,12 +10,23 @@
     {% for product in products %}
         <div>
             <h2>{{ product.name }}</h2>
+
+            {% if product.image %}
+                <img src="{{ product.image.url }}"
+                     alt="{{ product.name }}"
+                     width="250">
+            {% endif %}
+
             <p>{{ product.description }}</p>
             <p>Цена: {{ product.price }} ₽</p>
-            
-            <a href="{% url 'edit_product' product.id %}">Редактировать</a>
-            <a href="{% url 'delete_product' product.id %}">Удалить</a>
 
+            <a href="{% url 'edit_product' product.id %}">
+                Редактировать
+            </a>
+
+            <a href="{% url 'delete_product' product.id %}">
+                Удалить
+            </a>
         </div>
     {% empty %}
         <p>Товаров пока нет.</p>

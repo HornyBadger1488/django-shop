@@ -7,6 +7,13 @@
 <body>
     <h1>Редактирование товара</h1>
 
+    {% if product.image %}
+        <p>Текущее изображение:</p>
+        <img src="{{ product.image.url }}"
+             alt="{{ product.name }}"
+             width="250">
+    {% endif %}
+
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
         {{ form.as_p }}

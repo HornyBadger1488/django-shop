@@ -16,9 +16,10 @@ class Product(models.Model):
     )
 
     image = models.ImageField(
-    upload_to='products/',
-    blank=True,
-    null=True)
+        upload_to='products/',
+        blank=True,
+        null=True
+    )
 
     def __str__(self):
         return self.name
