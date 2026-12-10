@@ -3,6 +3,13 @@ from django.contrib.auth.models import User
 
 
 class Product(models.Model):
+
+    STATUS_CHOICES = [
+        ('pending', 'На проверке'),
+        ('published', 'Опубликован'),
+        ('rejected', 'Отклонён'),
+    ]
+
     name = models.CharField(max_length=200)
     description = models.TextField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
@@ -19,6 +26,12 @@ class Product(models.Model):
         upload_to='products/',
         blank=True,
         null=True
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='pending'
     )
 
     def __str__(self):

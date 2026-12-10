@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -7,29 +8,55 @@
 <body>
     <h1>Интернет-магазин</h1>
 
+    <form method="GET" action="{% url 'home' %}">
+        <input
+            type="text"
+            name="q"
+            placeholder="Поиск товаров..."
+            value="{{ query }}"
+        >
+        <button type="submit">Найти</button>
+    </form>
+
+    {% if query %}
+        <p>Результаты поиска по запросу: {{ query }}</p>
+    {% endif %}
+
     {% for product in products %}
         <div>
             <h2>{{ product.name }}</h2>
 
             {% if product.image %}
-                <img src="{{ product.image.url }}"
-                     alt="{{ product.name }}"
-                     width="250">
+                <img
+                    src="{{ product.image.url }}"
+                    alt="{{ product.name }}"
+                    width="250"
+                >
             {% endif %}
 
             <p>{{ product.description }}</p>
             <p>Цена: {{ product.price }} ₽</p>
 
-            <a href="{% url 'edit_product' product.id %}">
-                Редактировать
-            </a>
+            {% if user.is_authenticated and product.owner == user %}
+                <a href="{% url 'edit_product' product.id %}">
+                    Редактировать
+                </a>
 
-            <a href="{% url 'delete_product' product.id %}">
-                Удалить
-            </a>
+                <a href="{% url 'delete_product' product.id %}">
+                    Удалить
+                </a>
+            {% endif %}
         </div>
     {% empty %}
-        <p>Товаров пока нет.</p>
+        <p>Товаров не найдено.</p>
     {% endfor %}
+
+    {% if user.is_authenticated %}
+        <p><a href="{% url 'add_product' %}">Добавить товар</a></p>
+        <p><a href="{% url 'profile' %}">Мой профиль</a></p>
+    {% else %}
+        <p><a href="{% url 'login' %}">Войти</a></p>
+        <p><a href="{% url 'register' %}">Регистрация</a></p>
+    {% endif %}
 </body>
 </html>

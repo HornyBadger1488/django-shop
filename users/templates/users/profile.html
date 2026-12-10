@@ -10,6 +10,7 @@
 <h2>Мои товары</h2>
 
 {% for product in products %}
+    <p>Статус: {{ product.get_status_display }}</p>
     <p>{{ product.name }} — {{ product.price }}</p>
 {% empty %}
     <p>У вас пока нет товаров.</p>

@@ -1,22 +1,38 @@
+
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+
 from .models import Product
-from .forms import ProductForm
+from shop.forms import ProductForm
 
 
 def home(request):
-    products = Product.objects.all()
+    query = request.GET.get('q', '')
+
+    products = Product.objects.filter(status='published')
+
+    if query:
+        products = products.filter(
+            name__icontains=query
+        ) | products.filter(
+            description__icontains=query
+        )
 
     return render(request, 'shop/home.html', {
-        'products': products
+        'products': products,
+        'query': query,
     })
 
 
+@login_required(login_url='login')
 def add_product(request):
     if request.method == 'POST':
         form = ProductForm(request.POST, request.FILES)
 
         if form.is_valid():
-            form.save()
+            product = form.save(commit=False)
+            product.owner = request.user
+            product.save()
             return redirect('home')
     else:
         form = ProductForm()
@@ -26,11 +42,20 @@ def add_product(request):
     })
 
 
+@login_required(login_url='login')
 def edit_product(request, product_id):
-    product = get_object_or_404(Product, id=product_id)
+    product = get_object_or_404(
+        Product,
+        id=product_id,
+        owner=request.user
+    )
 
     if request.method == 'POST':
-        form = ProductForm(request.POST, request.FILES, instance=product)
+        form = ProductForm(
+            request.POST,
+            request.FILES,
+            instance=product
+        )
 
         if form.is_valid():
             form.save()
@@ -44,8 +69,13 @@ def edit_product(request, product_id):
     })
 
 
+@login_required(login_url='login')
 def delete_product(request, product_id):
-    product = get_object_or_404(Product, id=product_id)
+    product = get_object_or_404(
+        Product,
+        id=product_id,
+        owner=request.user
+    )
 
     if request.method == 'POST':
         product.delete()

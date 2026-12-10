@@ -45,7 +45,7 @@ def logout_view(request):
 @login_required
 def profile(request):
     products = Product.objects.filter(owner=request.user)
-
+    
     return render(request, 'users/profile.html', {
         'products': products
     })
