@@ -12,6 +12,10 @@
             <h2>{{ product.name }}</h2>
             <p>{{ product.description }}</p>
             <p>Цена: {{ product.price }} ₽</p>
+            
+            <a href="{% url 'edit_product' product.id %}">Редактировать</a>
+            <a href="{% url 'delete_product' product.id %}">Удалить</a>
+
         </div>
     {% empty %}
         <p>Товаров пока нет.</p>

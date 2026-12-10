@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Удаление товара</title>
+</head>
+<body>
+    <h1>Удаление товара</h1>
+
+    <p>Вы действительно хотите удалить товар "{{ product.name }}"?</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Да, удалить</button>
+    </form>
+
+    <a href="/">Отмена</a>
+</body>
+</html>

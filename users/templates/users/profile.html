@@ -1,0 +1,16 @@
+<h1>Личный кабинет</h1>
+
+<p>Пользователь: {{ user.username }}</p>
+
+<form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit">Выйти</button>
+</form>
+
+<h2>Мои товары</h2>
+
+{% for product in products %}
+    <p>{{ product.name }} — {{ product.price }}</p>
+{% empty %}
+    <p>У вас пока нет товаров.</p>
+{% endfor %}
