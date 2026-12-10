@@ -1,10 +1,19 @@
 
+from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
-from django.views.generic import ListView, CreateView, UpdateView, DeleteView
+from django.db.models import Q
+
+from django.views.generic import (
+    ListView,
+    CreateView,
+    UpdateView,
+    DeleteView,
+)
+
 from django.contrib.auth.mixins import LoginRequiredMixin
 
 from .models import Product
-from .forms import ProductForm
+from shop.forms import ProductForm
 
 
 class ProductListView(ListView):
@@ -21,9 +30,8 @@ class ProductListView(ListView):
 
         if query:
             queryset = queryset.filter(
-                name__icontains=query
-            ) | queryset.filter(
-                description__icontains=query
+                Q(name__icontains=query) |
+                Q(description__icontains=query)
             )
 
         if category:
@@ -35,7 +43,9 @@ class ProductListView(ListView):
         context = super().get_context_data(**kwargs)
 
         context['query'] = self.request.GET.get('q', '')
-        context['selected_category'] = self.request.GET.get('category', '')
+        context['selected_category'] = self.request.GET.get(
+            'category', ''
+        )
         context['categories'] = Product.CATEGORY_CHOICES
 
         return context
