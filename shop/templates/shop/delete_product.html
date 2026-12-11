@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -7,13 +8,14 @@
 <body>
     <h1>Удаление товара</h1>
 
-    <p>Вы действительно хотите удалить товар "{{ product.name }}"?</p>
+    <p>Ты действительно хочешь удалить товар «{{ product.name }}»?</p>
 
-    <form method="post">
+    <form method="POST">
         {% csrf_token %}
+
         <button type="submit">Да, удалить</button>
     </form>
 
-    <a href="/">Отмена</a>
+    <a href="{% url 'home' %}">Отмена</a>
 </body>
 </html>

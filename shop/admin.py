@@ -34,4 +34,8 @@ class ProductAdmin(admin.ModelAdmin):
     )
 
     search_fields = ('name', 'description')
-    filter_horizontal = ('tags',)
+
+    filter_horizontal = (
+        'tags',
+        'viewed_by_users',
+    )
